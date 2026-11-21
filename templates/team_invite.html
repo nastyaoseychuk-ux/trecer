@@ -1,0 +1,31 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="invite-page">
+    <div class="invite-card">
+        <h2>Запросити до команди</h2>
+        <p>Команда: {{ team.name }}</p>
+
+        {% if invite_url %}
+            <p>Посилання для запрошення:</p>
+            <input type="text" value="{{ invite_url }}" id="inviteLink" readonly>
+            <button type="button" onclick="copyInvite()">Копіювати посилання</button>
+        {% else %}
+            <p>Створи посилання, щоб запросити нового учасника.</p>
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit">Створити запрошення</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function copyInvite() {
+    const link = document.getElementById('inviteLink');
+    link.select();
+    navigator.clipboard.writeText(link.value);
+}
+</script>
+{% endblock %}

@@ -41,6 +41,7 @@
                     </div>
                 </div>
             {% else %}
+                {% csrf_token %}    
                 <a href="{% url 'login' %}" class="login-link">
                     Увійти
                 </a>

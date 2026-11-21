@@ -1,0 +1,226 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.task-create-container {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.task-create-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+}
+
+.task-create-title {
+    color: #681f35;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.task-create-subtitle {
+    color: #888;
+    margin-bottom: 30px;
+}
+
+.task-form-group {
+    margin-bottom: 22px;
+}
+
+.task-form-group label {
+    display: block;
+    font-weight: 600;
+    color: #49333b;
+    margin-bottom: 9px;
+}
+
+.task-form-group input,
+.task-form-group textarea,
+.task-form-group select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #e5dce0;
+    border-radius: 10px;
+    background: #fffdfd;
+    color: #49333b;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+    box-sizing: border-box;
+}
+
+.task-form-group input:focus,
+.task-form-group textarea:focus,
+.task-form-group select:focus {
+    border-color: #812e49;
+    box-shadow: 0 0 0 3px rgba(129,46,73,0.1);
+}
+
+.task-form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.task-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.task-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.task-btn {
+    padding: 13px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    border: none;
+}
+
+.task-btn-primary {
+    background: #76263f;
+    color: white;
+}
+
+.task-btn-primary:hover {
+    background: #581b30;
+    transform: translateY(-2px);
+}
+
+.task-btn-cancel {
+    background: #f3edef;
+    color: #76263f;
+}
+
+.task-btn-cancel:hover {
+    background: #e9dce1;
+}
+
+.task-form-error {
+    color: #c0394b;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+    .task-create-container {
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .task-create-card {
+        padding: 22px;
+    }
+
+    .task-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .task-form-actions {
+        flex-direction: column;
+    }
+
+    .task-btn {
+        text-align: center;
+    }
+}
+</style>
+
+<div class="task-create-container">
+    <div class="task-create-card">
+
+        <h1 class="task-create-title">Створити завдання</h1>
+        <p class="task-create-subtitle">
+            Заповни інформацію про нове завдання
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="task-form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="task-form-group">
+                <label for="{{ form.title.id_for_label }}">Назва завдання</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="task-form-group">
+                <label for="{{ form.description.id_for_label }}">Опис завдання</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="task-form-row">
+                <div class="task-form-group">
+                    <label for="{{ form.status.id_for_label }}">Статус</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+
+                <div class="task-form-group">
+                    <label for="{{ form.priority.id_for_label }}">Пріоритет</label>
+                    {{ form.priority }}
+                    {{ form.priority.errors }}
+                </div>
+            </div>
+
+            <div class="task-form-group">
+                <label for="{{ form.project.id_for_label }}">Проєкт</label>
+                {{ form.project }}
+                {{ form.project.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.executors.id_for_label }}">Виконавці</label>
+                {{ form.executors }}
+                {{ form.executors.errors }}
+                <small>Можна вибрати кількох учасників команди.</small>
+            </div>
+
+            <div class="task-form-group">
+                <label for="{{ form.due_date.id_for_label }}">Кінцевий термін</label>
+                {{ form.due_date }}
+                {{ form.due_date.errors }}
+            </div>
+
+            <div class="task-form-group">
+                <label for="{{ form.attachments.id_for_label }}">Прикріпити файл</label>
+                {{ form.attachments }}
+                {{ form.attachments.errors }}
+            </div>
+
+            <div class="task-form-actions">
+                <a href="{% url 'plans:task_list' %}" class="task-btn task-btn-cancel">
+                    Скасувати
+                </a>
+
+                <button type="submit" class="task-btn task-btn-primary">
+                    Створити завдання
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

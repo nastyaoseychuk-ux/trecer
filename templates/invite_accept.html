@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="invite-card">
+    <h2>Запрошення до команди</h2>
+    <p>Вас запросили приєднатися до команди {{ invite.team.name }}.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Приєднатися до команди</button>
+    </form>
+</div>
+{% endblock %}

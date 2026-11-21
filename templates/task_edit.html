@@ -1,0 +1,224 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .edit-page {
+        max-width: 850px;
+        margin: 45px auto;
+        padding: 0 20px;
+    }
+
+    .edit-card {
+        background: #fff;
+        padding: 40px;
+        border-radius: 22px;
+        box-shadow: 0 8px 35px rgba(70, 30, 40, 0.06);
+    }
+
+    .edit-header {
+        margin-bottom: 32px;
+    }
+
+    .edit-header h2 {
+        color: #672039;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .edit-header p {
+        color: #8d7d82;
+        font-size: 14px;
+    }
+
+    .edit-form {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .form-group label {
+        color: #432b34;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #eadde1;
+        border-radius: 12px;
+        background: #fffdfd;
+        color: #432b34;
+        font: inherit;
+        outline: none;
+        transition: 0.2s;
+        box-sizing: border-box;
+    }
+
+    .form-group textarea {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        border-color: #70223d;
+        box-shadow: 0 0 0 3px rgba(112, 34, 61, 0.08);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-error {
+        color: #c03950;
+        font-size: 13px;
+    }
+
+    .edit-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .save-btn,
+    .cancel-btn {
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .save-btn {
+        background: #70223d;
+        color: white;
+        border: none;
+    }
+
+    .save-btn:hover {
+        background: #54172e;
+        transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+        background: #f5eaee;
+        color: #70223d;
+    }
+
+    .cancel-btn:hover {
+        background: #eedde3;
+    }
+
+    @media (max-width: 600px) {
+        .edit-page {
+            margin: 20px auto;
+            padding: 0 12px;
+        }
+
+        .edit-card {
+            padding: 24px 18px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .edit-actions {
+            flex-direction: column;
+        }
+
+        .edit-actions a,
+        .edit-actions button {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="edit-page">
+    <div class="edit-card">
+        <div class="edit-header">
+            <h2>Редагувати завдання</h2>
+            <p>Зміни інформацію про завдання та збережи оновлення.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="edit-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Назва завдання</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Опис завдання</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.status.id_for_label }}">Статус</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.priority.id_for_label }}">Пріоритет</label>
+                    {{ form.priority }}
+                    {{ form.priority.errors }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.project.id_for_label }}">Проєкт</label>
+                {{ form.project }}
+                {{ form.project.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.executors.id_for_label }}">Виконавці</label>
+                {{ form.executors }}
+                {{ form.executors.errors }}
+                <small>Можна вибрати кількох учасників команди.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.due_date.id_for_label }}">Кінцевий термін</label>
+                {{ form.due_date }}
+                {{ form.due_date.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.attachments.id_for_label }}">Прикріпити файл</label>
+                {{ form.attachments }}
+                {{ form.attachments.errors }}
+            </div>
+
+            <div class="edit-actions">
+                <button type="submit" class="save-btn">Зберегти зміни</button>
+                <a href="{% url 'plans:task_list' %}" class="cancel-btn">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
