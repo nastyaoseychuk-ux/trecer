@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}TaskFlow — Створення команди{% endblock %}
+
+{% block content %}
+<style>
+.team-form-page { max-width: 900px; margin: 0 auto; padding: 45px 20px; color: #30252b; }
+.team-form-card { padding: 36px; border: 1px solid #eee5e4; border-radius: 20px; background: #fff; box-shadow: 0 5px 25px rgba(0,0,0,.055); }
+.team-form-label { display: block; color: #9c6478; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.team-form-title { margin: 10px 0 8px; color: #681f35; font-size: 28px; font-weight: 700; }
+.team-form-subtitle { margin: 0 0 30px; color: #888; font-size: 13px; }
+.team-form-group { margin-bottom: 22px; }
+.team-form-group label { display: block; margin-bottom: 9px; color: #49333b; font-size: 13px; font-weight: 600; }
+.team-form-group input, .team-form-group textarea { box-sizing: border-box; width: 100%; padding: 13px 15px; border: 1px solid #e5dce0; border-radius: 10px; outline: none; background: #fffdfd; color: #49333b; font: inherit; font-size: 14px; transition: .25s; }
+.team-form-group input:focus, .team-form-group textarea:focus { border-color: #812e49; box-shadow: 0 0 0 3px rgba(129,46,73,.1); }
+.team-form-group textarea { min-height: 125px; resize: vertical; }
+.team-form-error { margin-top: 6px; color: #c0394b; font-size: 12px; }
+.team-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+.team-btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; border: 0; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: .25s; }
+.team-btn-primary { background: #76263f; color: #fff; }
+.team-btn-primary:hover { background: #581b30; transform: translateY(-2px); }
+.team-btn-secondary { background: #f3edef; color: #76263f; }
+.team-btn-secondary:hover { background: #e9dce1; }
+@media (max-width: 600px) { .team-form-page { padding: 24px 13px; } .team-form-card { padding: 23px; } .team-form-actions { flex-direction: column-reverse; } .team-btn { width: 100%; box-sizing: border-box; } }
+</style>
+
+<div class="team-form-page">
+    <div class="team-form-card">
+        <span class="team-form-label">НОМИЙ ПРОСТІР ДЛЯ РОБОТИ</span>
+        <h1 class="team-form-title">Створити команду</h1>
+        <p class="team-form-subtitle">Додай назву та короткий опис. Учасників можна буде запросити пізніше.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="team-form-error">{{ form.non_field_errors }}</div>{% endif %}
+
+            <div class="team-form-group">
+                <label for="{{ form.name.id_for_label }}">Назва команди</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<div class="team-form-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="team-form-group">
+                <label for="{{ form.description.id_for_label }}">Опис команди</label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<div class="team-form-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="team-form-actions">
+                <a href="{% url 'plans:team_list' %}" class="team-btn team-btn-secondary">Скасувати</a>
+                <button type="submit" class="team-btn team-btn-primary">Створити команду</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

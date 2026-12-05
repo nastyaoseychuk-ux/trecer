@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}TaskFlow — {{ team.name }}{% endblock %}
+
+{% block content %}
+<style>
+.team-detail-page { max-width: 1500px; margin: 0 auto; padding: 42px 5%; color: #30252b; }
+.team-detail-hero { padding: 35px 40px; border-radius: 22px; background: linear-gradient(115deg, #581d32, #842d49); color: #fffaf7; box-shadow: 0 12px 35px rgba(88,29,50,.15); }
+.team-detail-eyebrow { color: #e8cbd5; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.team-detail-hero h1 { margin: 12px 0 9px; font-size: clamp(26px, 3vw, 35px); overflow-wrap: anywhere; }
+.team-detail-hero p { max-width: 700px; margin: 0; color: #ead9df; font-size: 13px; line-height: 1.7; }
+.team-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.team-detail-action { display: inline-flex; align-items: center; justify-content: center; padding: 11px 16px; border-radius: 10px; background: #fffaf7; color: #651f35; text-decoration: none; font-size: 12px; font-weight: 700; transition: .25s; }
+.team-detail-action:hover { background: #f0dfe4; transform: translateY(-2px); }
+.team-detail-action-light { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fffaf7; }
+.team-detail-action-light:hover { background: rgba(255,255,255,.2); }
+.team-detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 24px 0 35px; }
+.team-detail-stat { padding: 19px 21px; border: 1px solid #eee5e4; border-radius: 15px; background: #fff; }
+.team-detail-stat span { color: #968a90; font-size: 11px; }
+.team-detail-stat strong { display: block; margin-top: 6px; color: #382832; font-size: 22px; }
+.team-members-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+.team-members-heading span { color: #9c6478; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.team-members-heading h2 { margin: 7px 0 4px; color: #382832; font-size: 24px; }
+.team-members-heading p { margin: 0; color: #968a90; font-size: 12px; }
+.team-members-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.team-member-card { display: flex; align-items: center; gap: 13px; padding: 16px; border: 1px solid #eee5e4; border-radius: 13px; background: #fff; }
+.team-member-avatar { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; background: #f0dfe5; color: #702b45; font-size: 15px; font-weight: 800; }
+.team-member-info { min-width: 0; }
+.team-member-info strong { display: block; color: #382832; font-size: 13px; overflow-wrap: anywhere; }
+.team-member-info span { display: block; margin-top: 4px; color: #a09298; font-size: 10px; }
+.team-member-role { margin-left: auto; padding: 6px 9px; border-radius: 7px; background: #f7edf0; color: #792c48; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.team-members-empty { padding: 30px; border: 1px dashed #d9c6cd; border-radius: 14px; color: #93878c; text-align: center; font-size: 13px; }
+@media (max-width: 700px) { .team-detail-page { padding: 25px 15px; } .team-detail-hero { padding: 27px 22px; } .team-detail-stats { grid-template-columns: 1fr; gap: 10px; } .team-members-list { grid-template-columns: 1fr; } .team-members-heading { align-items: flex-start; flex-direction: column; } }
+.member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid #eee5e5;
+}
+
+.member-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.member-info strong {
+    color: #382832;
+}
+
+.member-info span {
+    color: #988a90;
+    font-size: 12px;
+}
+
+.remove-member-btn {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #fae9e8;
+    color: #b34d4d;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.remove-member-btn:hover {
+    background: #f4d6d5;
+}
+</style>
+
+<div class="team-detail-page">
+    <section class="team-detail-hero">
+        <span class="team-detail-eyebrow">КОМАНДНИЙ ПРОСТІР</span>
+        <h1>{{ team.name }}</h1>
+        <p>{{ team.description|default:"Опис команди ще не додано." }}</p>
+        <div class="team-detail-actions">
+            <a href="{% url 'plans:team_invites' team.id %}" class="team-detail-action">＋ Запросити учасників</a>
+            <a href="{% url 'plans:team_list' %}" class="team-detail-action team-detail-action-light">← Мої команди</a>
+        </div>
+    </section>
+
+    <section class="team-detail-stats">
+        <div class="team-detail-stat"><span>Власник команди</span><strong>{{ team.owner.username }}</strong></div>
+        <div class="team-detail-stat"><span>Учасників</span><strong>{{ members.count }}</strong></div>
+        <div class="team-detail-stat"><span>Створено</span><strong>{{ team.created_at|date:"d.m.Y" }}</strong></div>
+    </section>
+
+    <section>
+        <div class="team-members-heading">
+            <div>
+                <span>ЛЮДИ ТА СПІВПРАЦЯ</span>
+                <h2>Учасники команди</h2>
+                <p>Люди, які мають доступ до спільної роботи.</p>
+            </div>
+        </div>
+
+        {% if members %}
+            <div class="team-members-list">
+                {% for member in members %}
+                <div class="member-row">
+
+                    <div class="member-info">
+                        <strong>{{ member.user.username }}</strong>
+
+                        {% if member.role == 'admin' %}
+                            <span>Адміністратор</span>
+                        {% else %}
+                            <span>Учасник</span>
+                        {% endif %}
+                    </div>
+
+                    {% if can_manage_members and member.user_id != team.owner_id %}
+
+                        <form method="POST"
+                            action="{% url 'plans:remove_team_member' team.id member.id %}"
+                            onsubmit="return confirm('Видалити учасника з команди?')">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="remove-member-btn">
+                                Видалити
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+                    <div class="team-member-card">
+                        <div class="team-member-avatar">{{ member.user.username|first|upper }}</div>
+                        <div class="team-member-info">
+                            <strong>{{ member.user.username }}</strong>
+                            <span>Приєднався: {{ member.joined_at|date:"d.m.Y" }}</span>
+                        </div>
+                        {% if member.user_id == team.owner_id %}
+                            <span class="team-member-role">Власник</span>
+                        {% else %}
+                            <span class="team-member-role">{{ member.get_role_display }}</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="team-members-empty">У команді поки немає учасників.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

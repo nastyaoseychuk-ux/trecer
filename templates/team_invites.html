@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}TaskFlow — Запрошення{% endblock %}
+
+{% block content %}
+<style>
+.team-invites-page { max-width: 1100px; margin: 0 auto; padding: 42px 5%; color: #30252b; }
+.team-invites-hero { padding: 32px 36px; border-radius: 20px; background: linear-gradient(115deg, #581d32, #842d49); color: #fffaf7; box-shadow: 0 12px 30px rgba(88,29,50,.13); }
+.team-invites-hero span { color: #e8cbd5; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.team-invites-hero h1 { margin: 11px 0 8px; font-size: clamp(24px, 3vw, 32px); }
+.team-invites-hero p { margin: 0; color: #ead9df; font-size: 13px; }
+.team-invite-create { margin: 22px 0 30px; padding: 22px; border: 1px solid #eee5e4; border-radius: 16px; background: #fff; }
+.team-invite-create h2 { margin: 0 0 7px; color: #382832; font-size: 17px; }
+.team-invite-create p { margin: 0 0 17px; color: #93878c; font-size: 12px; line-height: 1.6; }
+.team-invite-btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border: 0; border-radius: 10px; background: #76263f; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; transition: .25s; }
+.team-invite-btn:hover { background: #581b30; transform: translateY(-2px); }
+.team-invites-heading { margin: 0 0 15px; color: #382832; font-size: 21px; }
+.team-invites-list { display: flex; flex-direction: column; gap: 12px; }
+.team-invite-card { padding: 20px; border: 1px solid #eee5e4; border-radius: 15px; background: #fff; }
+.team-invite-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.team-invite-card-top strong { color: #382832; font-size: 13px; }
+.invite-status { padding: 6px 9px; border-radius: 7px; font-size: 10px; font-weight: 700; }
+.invite-status-active { background: #e5f1e9; color: #548a66; }
+.invite-status-used { background: #e8effa; color: #5276ae; }
+.invite-status-inactive { background: #f3edef; color: #8b7a82; }
+.team-invite-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 14px; color: #93878c; font-size: 11px; }
+.team-invite-link-row { display: flex; gap: 9px; align-items: center; }
+.team-invite-link-row input { box-sizing: border-box; min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #e5dce0; border-radius: 9px; background: #fffdfd; color: #49333b; font-size: 12px; }
+.team-invite-copy { padding: 11px 14px; border: 0; border-radius: 9px; background: #f3e7eb; color: #702b45; font-size: 11px; font-weight: 700; cursor: pointer; }
+.team-invite-revoke { margin-top: 12px; padding: 8px 12px; border: 1px solid #ead6dd; border-radius: 8px; background: #fff; color: #9a435d; font-size: 11px; font-weight: 700; cursor: pointer; }
+.team-invite-revoke:hover { background: #fbf2f5; }
+.team-invites-empty { padding: 35px; border: 1px dashed #d9c6cd; border-radius: 15px; color: #93878c; text-align: center; font-size: 13px; }
+.team-invites-back { display: inline-block; margin-top: 22px; color: #76263f; text-decoration: none; font-size: 12px; font-weight: 700; }
+@media (max-width: 600px) { .team-invites-page { padding: 25px 14px; } .team-invites-hero { padding: 25px 21px; } .team-invite-link-row { align-items: stretch; flex-direction: column; } .team-invite-copy { width: 100%; } .team-invite-card-top { align-items: flex-start; flex-direction: column; } }
+</style>
+
+<div class="team-invites-page">
+    <section class="team-invites-hero">
+        <span>УПРАВЛІННЯ КОМАНДОЮ</span>
+        <h1>Запрошення до {{ team.name }}</h1>
+        <p>Створюй посилання та надсилай їх людям, яких хочеш запросити.</p>
+    </section>
+
+    <section class="team-invite-create">
+        <h2>Створити нове запрошення</h2>
+        <p>Посилання буде дійсним протягом 5 хвилин і може бути використане лише один раз.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="team-invite-btn">＋ Створити запрошення</button>
+        </form>
+    </section>
+
+    <h2 class="team-invites-heading">Створені запрошення</h2>
+
+    {% if invite_links %}
+        <div class="team-invites-list">
+            {% for item in invite_links %}
+                <div class="team-invite-card">
+                    <div class="team-invite-card-top">
+                        <strong>Запрошення #{{ item.invite.id }}</strong>
+                        {% if item.invite.accepted_at %}
+                            <span class="invite-status invite-status-used">Використане</span>
+                        {% elif item.invite.revoked_at %}
+                            <span class="invite-status invite-status-inactive">Відкликане</span>
+                        {% elif item.link %}
+                            <span class="invite-status invite-status-active">Активне</span>
+                        {% else %}
+                            <span class="invite-status invite-status-inactive">Прострочене</span>
+                        {% endif %}
+                    </div>
+                    <div class="team-invite-meta">
+                        <span>Створив: {{ item.invite.created_by.username }}</span>
+                        <span>Створено: {{ item.invite.created_at|date:"d.m.Y H:i:s" }}</span>
+                        <span>Діє до: {{ item.invite.expires_at|date:"H:i:s" }}</span>
+                    </div>
+                    {% if item.link %}
+                        <div class="team-invite-link-row">
+                            <input type="text" value="{{ item.link }}" readonly id="invite-link-{{ item.invite.id }}">
+                            <button type="button" class="team-invite-copy" onclick="copyInviteLink('invite-link-{{ item.invite.id }}', this)">Копіювати</button>
+                        </div>
+                        <form method="post" action="{% url 'plans:revoke_team_invite' team.id item.invite.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="team-invite-revoke">Відкликати запрошення</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="team-invites-empty">Ти ще не створював запрошень для цієї команди.</div>
+    {% endif %}
+
+    <a href="{% url 'plans:team_detail' team.id %}" class="team-invites-back">← Повернутися до команди</a>
+</div>
+
+<script>
+function copyInviteLink(id, button) {
+    const input = document.getElementById(id);
+    input.select();
+    input.setSelectionRange(0, 99999);
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(function () {
+            button.textContent = 'Скопійовано';
+        }).catch(function () {
+            document.execCommand('copy');
+            button.textContent = 'Скопійовано';
+        });
+    } else {
+        document.execCommand('copy');
+        button.textContent = 'Скопійовано';
+    }
+}
+</script>
+{% endblock %}

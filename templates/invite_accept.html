@@ -1,14 +1,40 @@
-
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="invite-card">
-    <h2>Запрошення до команди</h2>
-    <p>Вас запросили приєднатися до команди {{ invite.team.name }}.</p>
+{% block title %}TaskFlow — Приєднання до команди{% endblock %}
 
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit">Приєднатися до команди</button>
-    </form>
+{% block content %}
+<style>
+.invite-accept-page { display: flex; justify-content: center; padding: 55px 18px; color: #30252b; }
+.invite-accept-card { width: 100%; max-width: 560px; padding: 38px; border: 1px solid #eee5e4; border-radius: 20px; background: #fff; box-shadow: 0 8px 30px rgba(60,30,40,.07); text-align: center; }
+.invite-accept-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 18px; border-radius: 17px; background: #f3e4e9; color: #792c48; font-size: 25px; }
+.invite-accept-label { color: #9c6478; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.invite-accept-card h1 { margin: 10px 0; color: #681f35; font-size: 25px; }
+.invite-accept-team { margin: 15px 0 8px; color: #382832; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.invite-accept-card p { margin: 0 0 23px; color: #93878c; font-size: 13px; line-height: 1.7; }
+.invite-accept-btn { width: 100%; padding: 13px 20px; border: 0; border-radius: 10px; background: #76263f; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; transition: .25s; }
+.invite-accept-btn:hover { background: #581b30; transform: translateY(-2px); }
+.invite-accept-invalid { background: #fbf2f5; color: #9a435d; }
+@media (max-width: 600px) { .invite-accept-page { padding: 28px 13px; } .invite-accept-card { padding: 27px 21px; } }
+</style>
+
+<div class="invite-accept-page">
+    <div class="invite-accept-card">
+        {% if valid %}
+            <div class="invite-accept-icon">♧</div>
+            <span class="invite-accept-label">ТЕБЕ ЗАПРОШЕНО</span>
+            <h1>Приєднатися до команди</h1>
+            <div class="invite-accept-team">{{ invite.team.name }}</div>
+            <p>Ти отримаєш доступ до спільного простору команди. Підтверди приєднання, щоб продовжити.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="invite-accept-btn">Приєднатися до команди</button>
+            </form>
+        {% else %}
+            <div class="invite-accept-icon invite-accept-invalid">!</div>
+            <span class="invite-accept-label">ПОСИЛАННЯ НЕДІЙСНЕ</span>
+            <h1>Не вдалося приєднатися</h1>
+            <p>Запрошення вже використане, відкликане або його термін дії минув. Попроси учасника команди створити нове посилання.</p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

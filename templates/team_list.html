@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}TaskFlow — Мої команди{% endblock %}
+
+{% block content %}
+<style>
+.teams-page { max-width: 1500px; margin: 0 auto; padding: 42px 5%; color: #30252b; }
+.teams-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 36px 40px; border-radius: 22px; background: linear-gradient(115deg, #581d32, #842d49); color: #fffaf7; box-shadow: 0 12px 35px rgba(88, 29, 50, .15); }
+.teams-heading-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 2px; opacity: .72; }
+.teams-heading h1 { margin: 12px 0 8px; font-size: clamp(26px, 3vw, 35px); letter-spacing: -1px; }
+.teams-heading p { margin: 0; color: #ead9df; font-size: 14px; }
+.teams-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 14px 20px; border: 0; border-radius: 11px; background: #fffaf7; color: #651f35; text-decoration: none; font-size: 13px; font-weight: 700; white-space: nowrap; transition: .25s; }
+.teams-primary-btn:hover { background: #f0dfe4; transform: translateY(-2px); }
+.teams-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 36px 0 18px; }
+.teams-section-heading span { color: #9c6478; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.teams-section-heading h2 { margin: 7px 0 4px; color: #382832; font-size: 25px; }
+.teams-section-heading p { margin: 0; color: #968a90; font-size: 13px; }
+.teams-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.team-card { display: flex; flex-direction: column; min-width: 0; padding: 23px; border: 1px solid #eee5e4; border-radius: 17px; background: #fff; box-shadow: 0 5px 20px rgba(60, 30, 40, .035); transition: .25s; }
+.team-card:hover { transform: translateY(-4px); border-color: #d7b7c2; box-shadow: 0 10px 26px rgba(73, 35, 51, .08); }
+.team-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.team-card-icon { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 13px; background: #f3e4e9; color: #792c48; font-size: 21px; font-weight: 700; }
+.team-role { padding: 6px 10px; border-radius: 7px; background: #f7edf0; color: #792c48; font-size: 10px; font-weight: 700; }
+.team-card h3 { margin: 20px 0 8px; color: #382832; font-size: 18px; overflow-wrap: anywhere; }
+.team-card-description { min-height: 42px; margin: 0; color: #93878c; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.team-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid #f1ebea; color: #93878c; font-size: 11px; }
+.team-card-link { display: inline-flex; align-items: center; gap: 7px; color: #76263f; text-decoration: none; font-size: 12px; font-weight: 700; }
+.team-card-link:hover { color: #a34665; }
+.teams-empty { padding: 55px 25px; border: 1px dashed #d9c6cd; border-radius: 17px; background: rgba(255,255,255,.65); text-align: center; }
+.teams-empty-icon { display: grid; place-items: center; width: 55px; height: 55px; margin: 0 auto 15px; border-radius: 16px; background: #f3e4e9; color: #792c48; font-size: 25px; }
+.teams-empty h3 { margin: 0 0 8px; color: #382832; font-size: 17px; }
+.teams-empty p { margin: 0 0 20px; color: #93878c; font-size: 13px; }
+@media (max-width: 1000px) { .teams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .teams-page { padding: 25px 15px; } .teams-heading { align-items: flex-start; flex-direction: column; padding: 27px 22px; } .teams-grid { grid-template-columns: 1fr; } .teams-section-heading { align-items: flex-start; flex-direction: column; } }
+</style>
+
+<div class="teams-page">
+    <section class="teams-heading">
+        <div>
+            <span class="teams-heading-label">СПІЛЬНА РОБОТА</span>
+            <h1>Мої команди</h1>
+            <p>Усі команди, у яких ти працюєш, в одному місці.</p>
+        </div>
+        <a href="{% url 'plans:team_create' %}" class="teams-primary-btn"><span>＋</span> Створити команду</a>
+    </section>
+
+    <section class="teams-section-heading">
+        <div>
+            <span>ТВІЙ ПРОСТІР</span>
+            <h2>Команди</h2>
+            <p>Обери команду, щоб переглянути її учасників та інформацію.</p>
+        </div>
+    </section>
+
+    {% if teams %}
+        <div class="teams-grid">
+            {% for team in teams %}
+                <article class="team-card">
+                    <div class="team-card-top">
+                        <div class="team-card-icon">{{ team.name|first|upper }}</div>
+                        {% if team.owner_id == request.user.id %}
+                            <span class="team-role">Власник</span>
+                        {% else %}
+                            <span class="team-role">Учасник</span>
+                        {% endif %}
+                    </div>
+                    <h3>{{ team.name }}</h3>
+                    <p class="team-card-description">{{ team.description|default:"Опис команди ще не додано."|truncatewords:22 }}</p>
+                    <div class="team-card-footer">
+                        <span>♧ {{ team.members.count }} учасників</span>
+                        <a href="{% url 'plans:team_detail' team.id %}" class="team-card-link">Відкрити команду <span>→</span></a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="teams-empty">
+            <div class="teams-empty-icon">♧</div>
+            <h3>Тут поки немає команд</h3>
+            <p>Створи першу команду або приєднайся до неї за запрошенням.</p>
+            <a href="{% url 'plans:team_create' %}" class="teams-primary-btn">Створити команду</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,242 +1,311 @@
 {% extends 'base.html' %}
 
-{% block title %}Вхід — StayLux{% endblock %}
+{% block title %}Вхід — TaskFlow{% endblock %}
 
 {% block content %}
+
 <style>
-    :root {
-        --sl-ink: #202b25;
-        --sl-muted: #6f776f;
-        --sl-paper: #f5f2eb;
-        --sl-white: #fffdf8;
-        --sl-green: #29483b;
-        --sl-green-dark: #1c332a;
-        --sl-lime: #d6e2a8;
-        --sl-clay: #c87555;
-        --sl-line: rgba(32, 43, 37, .14);
-    }
+/* TaskFlow authentication — стилі ізольовані, щоб не зачіпати інші сторінки */
+.tf-auth {
+    --tf-ink: #382832;
+    --tf-muted: #8f8087;
+    --tf-paper: #fffaf8;
+    --tf-surface: #ffffff;
+    --tf-primary: #651f35;
+    --tf-primary-hover: #842d49;
+    --tf-soft: #f5e9ed;
+    --tf-line: #eee3e6;
+    --tf-danger: #bd5151;
 
-    .sl-auth-page {
-        align-items: center;
-        background: var(--sl-paper);
-        color: var(--sl-ink);
-        display: flex;
-        font-family: inherit;
-        justify-content: center;
-        min-height: 100vh;
-        padding: 48px 20px;
-        /* breakout from narrow wrapper in base.html */
-        width: 100vw;
-        max-width: none;
-        margin-left: calc(50% - 50vw);
-        margin-right: calc(50% - 50vw);
-    }
-    .sl-auth-page * { box-sizing: border-box; }
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    max-width: none;
+    min-height: calc(100vh - 78px);
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 54px 20px;
+    overflow: hidden;
+    box-sizing: border-box;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(132, 45, 73, .08), transparent 27%),
+        radial-gradient(circle at 88% 82%, rgba(177, 123, 145, .10), transparent 25%),
+        #fffaf8;
+    color: var(--tf-ink);
+    font-family: inherit;
+}
+.tf-auth *,
+.tf-auth *::before,
+.tf-auth *::after { box-sizing: border-box; }
 
-    .sl-auth-card {
-        background: var(--sl-white);
-        border: 1px solid var(--sl-line);
-        border-radius: 24px;
-        padding: clamp(28px, 5vw, 44px);
-        width: min(440px, 100%);
-    }
+.tf-auth::before,
+.tf-auth::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 1px solid rgba(101, 31, 53, .08);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.tf-auth::before {
+    width: 390px;
+    height: 390px;
+    top: -235px;
+    right: -115px;
+}
+.tf-auth::after {
+    width: 290px;
+    height: 290px;
+    bottom: -190px;
+    left: -100px;
+}
 
-    .sl-brand {
-        align-items: center;
-        display: inline-flex;
-        font-size: 20px;
-        font-weight: 750;
-        gap: 10px;
-        letter-spacing: -.06em;
-        margin-bottom: 28px;
-    }
-    .sl-brand-mark {
-        align-items: center;
-        border: 1px solid var(--sl-ink);
-        border-radius: 50%;
-        display: inline-flex;
-        height: 32px;
-        justify-content: center;
-        position: relative;
-        width: 32px;
-    }
-    .sl-brand-mark::before {
-        border: 1px solid var(--sl-ink);
-        border-radius: 50%;
-        content: "";
-        height: 16px;
-        width: 16px;
-    }
-    .sl-brand-mark::after {
-        background: var(--sl-clay);
-        border: 2px solid var(--sl-white);
-        border-radius: 50%;
-        content: "";
-        height: 9px;
-        position: absolute;
-        right: -1px;
-        top: 1px;
-        width: 9px;
-    }
+.tf-auth-card {
+    width: min(100%, 470px);
+    padding: clamp(28px, 5vw, 46px);
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid var(--tf-line);
+    border-radius: 24px;
+    box-shadow: 0 18px 55px rgba(67, 35, 49, .08);
+    animation: tf-auth-in .45s ease both;
+}
+@keyframes tf-auth-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-    .sl-auth-card h1 {
-        font-size: clamp(36px, 6vw, 46px);
-        font-weight: 500;
-        letter-spacing: -.07em;
-        line-height: 1;
-        margin: 0 0 10px;
-    }
-    .sl-auth-card h1 em {
-        color: var(--sl-green);
-        font-family: Georgia, "Times New Roman", serif;
-        font-weight: 400;
-    }
-    .sl-auth-sub {
-        color: var(--sl-muted);
-        font-size: 13px;
-        line-height: 1.7;
-        margin: 0 0 26px;
-    }
+.tf-auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 34px;
+    color: var(--tf-ink);
+    text-decoration: none;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+.tf-auth-brand:hover { color: var(--tf-ink); }
+.tf-auth-brand-name span { color: #8b3655; }
+.tf-auth-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--tf-primary);
+    color: #fffaf7;
+    font-size: 21px;
+    font-weight: 800;
+    box-shadow: 0 6px 14px rgba(101, 31, 53, .18);
+}
 
-    .sl-auth-card form { display: grid; gap: 16px; }
+.tf-auth-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: #a16b80;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+.tf-auth-card h1 {
+    margin: 0 0 11px;
+    color: var(--tf-ink);
+    font-size: clamp(32px, 6vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    line-height: 1.12;
+}
+.tf-auth-card h1 span { color: var(--tf-primary); }
+.tf-auth-sub {
+    margin: 0 0 28px;
+    color: var(--tf-muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
 
-    .sl-field label {
-        color: var(--sl-muted);
-        display: block;
-        font-size: 11px;
-        margin-bottom: 7px;
-    }
-    .sl-field input:not([type="checkbox"]):not([type="radio"]),
-    .sl-field select,
-    .sl-field textarea {
-        background: var(--sl-paper);
-        border: 1px solid var(--sl-line);
-        border-radius: 14px;
-        color: var(--sl-ink);
-        font: inherit;
-        font-size: 14px;
-        outline: none;
-        padding: 14px 16px;
-        transition: border-color .2s, background .2s, box-shadow .2s;
-        width: 100%;
-    }
-    .sl-field input::placeholder { color: #9b9e95; }
-    .sl-field input:focus,
-    .sl-field select:focus,
-    .sl-field textarea:focus {
-        background: var(--sl-white);
-        border-color: var(--sl-green);
-        box-shadow: 0 0 0 3px rgba(41, 72, 59, .12);
-    }
+.tf-auth-card form {
+    display: grid;
+    gap: 17px;
+}
+.tf-auth-field { min-width: 0; }
+.tf-auth-field label {
+    display: block;
+    margin: 0 0 8px;
+    color: #59434d;
+    font-size: 12px;
+    font-weight: 700;
+}
+.tf-auth-field input:not([type="checkbox"]):not([type="radio"]),
+.tf-auth-field select,
+.tf-auth-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    padding: 13px 15px;
+    border: 1px solid #eadde1;
+    border-radius: 12px;
+    outline: none;
+    background: #fffdfd;
+    color: var(--tf-ink);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.tf-auth-field input::placeholder { color: #b2a5aa; }
+.tf-auth-field input:focus,
+.tf-auth-field select:focus,
+.tf-auth-field textarea:focus {
+    border-color: var(--tf-primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(101, 31, 53, .09);
+}
+.tf-auth-field input[type="checkbox"],
+.tf-auth-field input[type="radio"] {
+    accent-color: var(--tf-primary);
+}
+.tf-auth-help {
+    margin-top: 7px;
+    color: #998b91;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.tf-auth-help ul { margin: 5px 0 0; padding-left: 18px; }
+.tf-auth-field .errorlist,
+.tf-auth-errors .errorlist {
+    margin: 7px 0 0;
+    padding: 0;
+    color: var(--tf-danger);
+    font-size: 12px;
+    line-height: 1.55;
+    list-style: none;
+}
+.tf-auth-field.has-error input:not([type="checkbox"]):not([type="radio"]),
+.tf-auth-field.has-error select,
+.tf-auth-field.has-error textarea { border-color: #d77b7b; }
 
-    .sl-help {
-        color: var(--sl-muted);
-        font-size: 11px;
-        line-height: 1.6;
-        margin-top: 7px;
-    }
-    .sl-help ul { margin: 0; padding-left: 16px; }
+.tf-auth-errors {
+    padding: 12px 15px;
+    border: 1px solid rgba(189, 81, 81, .25);
+    border-radius: 12px;
+    background: #fff5f4;
+}
+.tf-auth-errors .errorlist { margin: 0; }
 
-    .sl-field .errorlist,
-    .sl-form-errors .errorlist {
-        color: var(--sl-clay);
-        font-size: 12px;
-        line-height: 1.5;
-        list-style: none;
-        margin: 7px 0 0;
-        padding: 0;
-    }
-    .sl-field.has-error input:not([type="checkbox"]):not([type="radio"]),
-    .sl-field.has-error select,
-    .sl-field.has-error textarea { border-color: var(--sl-clay); }
+.tf-auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 5px;
+    padding: 15px 20px;
+    border: 1px solid var(--tf-primary);
+    border-radius: 12px;
+    background: var(--tf-primary);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+.tf-auth-submit:hover {
+    transform: translateY(-2px);
+    background: var(--tf-primary-hover);
+    box-shadow: 0 8px 18px rgba(101, 31, 53, .16);
+}
+.tf-auth-submit:focus-visible {
+    outline: 3px solid rgba(132, 45, 73, .25);
+    outline-offset: 3px;
+}
+.tf-auth-submit span { font-size: 19px; }
 
-    .sl-form-errors {
-        background: rgba(200, 117, 85, .09);
-        border: 1px solid rgba(200, 117, 85, .35);
-        border-radius: 14px;
-        padding: 12px 16px;
-    }
-    .sl-form-errors .errorlist { margin: 0; }
+.tf-auth-foot {
+    margin: 25px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--tf-line);
+    color: var(--tf-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+.tf-auth-foot a {
+    color: var(--tf-primary);
+    font-weight: 750;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(101, 31, 53, .25);
+    transition: color .2s, border-color .2s;
+}
+.tf-auth-foot a:hover {
+    color: var(--tf-primary-hover);
+    border-color: var(--tf-primary-hover);
+}
 
-    .sl-submit {
-        align-items: center;
-        background: var(--sl-green);
-        border: 1px solid var(--sl-green);
-        border-radius: 999px;
-        color: white;
-        cursor: pointer;
-        display: inline-flex;
-        font: inherit;
-        font-size: 13px;
-        justify-content: space-between;
-        margin-top: 6px;
-        padding: 16px 22px;
-        transition: background .2s, transform .2s;
-        width: 100%;
+@media (max-width: 600px) {
+    .tf-auth {
+        min-height: calc(100vh - 68px);
+        padding: 28px 14px;
     }
-    .sl-submit:hover { background: var(--sl-green-dark); transform: translateY(-2px); }
-    .sl-submit:focus-visible { outline: 2px solid var(--sl-clay); outline-offset: 3px; }
-
-    .sl-auth-foot {
-        border-top: 1px solid var(--sl-line);
-        color: var(--sl-muted);
-        font-size: 12px;
-        margin: 24px 0 0;
-        padding-top: 20px;
-        text-align: center;
+    .tf-auth-card {
+        padding: 27px 21px;
+        border-radius: 19px;
     }
-    .sl-auth-foot a {
-        border-bottom: 1px solid var(--sl-line);
-        color: var(--sl-ink);
-        text-decoration: none;
-        transition: color .2s, border-color .2s;
+    .tf-auth-brand { margin-bottom: 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tf-auth *,
+    .tf-auth *::before,
+    .tf-auth *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
     }
-    .sl-auth-foot a:hover { color: var(--sl-clay); border-color: var(--sl-clay); }
-
-    @media (prefers-reduced-motion: reduce) {
-        .sl-auth-page *, .sl-auth-page *::before, .sl-auth-page *::after {
-            transition-duration: .01ms !important;
-        }
-    }
+}
 </style>
 
-<div class="sl-auth-page">
-    <div class="sl-auth-card">
-        <a class="sl-brand" href="/" style="text-decoration:none;color:inherit;">
-            <span class="sl-brand-mark" aria-hidden="true"></span>
-            staylux<span style="color:var(--sl-clay);">.</span>
+
+<div class="tf-auth">
+    <main class="tf-auth-card">
+        <a class="tf-auth-brand" href="{% url 'plans:task_list' %}">
+            <span class="tf-auth-mark" aria-hidden="true">T</span>
+            <span class="tf-auth-brand-name">Task<span>Flow</span></span>
         </a>
 
-        <h1>З поверненням<em>.</em></h1>
-        <p class="sl-auth-sub">Увійди, щоб переглянути збережені готелі та свої бронювання.</p>
+        <span class="tf-auth-eyebrow">ТВІЙ ПРОСТІР ДЛЯ ПРОДУКТИВНОСТІ</span>
+        <h1>З поверненням <span>!</span></h1>
+        <p class="tf-auth-sub">Увійди до TaskFlow, щоб переглядати завдання, керувати проєктами та продовжувати роботу.</p>
 
         <form action="" method="post" novalidate>
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="sl-form-errors" role="alert">
+                <div class="tf-auth-errors" role="alert">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
 
             {% for field in form %}
-                <div class="sl-field{% if field.errors %} has-error{% endif %}">
+                <div class="tf-auth-field{% if field.errors %} has-error{% endif %}">
                     {{ field.label_tag }}
                     {{ field }}
                     {% if field.help_text %}
-                        <div class="sl-help">{{ field.help_text|safe }}</div>
+                        <div class="tf-auth-help">{{ field.help_text|safe }}</div>
                     {% endif %}
                     {{ field.errors }}
                 </div>
             {% endfor %}
-            <button type="submit" class="sl-submit">
+
+            <button type="submit" class="tf-auth-submit">
                 Увійти <span aria-hidden="true">↗</span>
             </button>
         </form>
 
-        <p class="sl-auth-foot">
+        <p class="tf-auth-foot">
             Ще немає акаунта? <a href="/register/">Зареєструватися</a>
         </p>
-    </div>
+    </main>
 </div>
 {% endblock %}

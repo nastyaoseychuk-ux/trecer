@@ -190,16 +190,24 @@
             </div>
 
             <div class="form-group">
-                <label for="{{ form.project.id_for_label }}">Проєкт</label>
+                <label for="{{ form.team.id_for_label }}">Команда</label>
+                {{ form.team }}
+                {{ form.team.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.project.id_for_label }}">Проєкт (необов’язково)</label>
                 {{ form.project }}
                 {{ form.project.errors }}
             </div>
 
             <div class="form-group">
                 <label for="{{ form.executors.id_for_label }}">Виконавці</label>
-                {{ form.executors }}
+                <div id="executors-container">
+                    {{ form.executors }}
+                </div>
                 {{ form.executors.errors }}
-                <small>Можна вибрати кількох учасників команди.</small>
+                <small id="executors-help">Виконавцями можуть бути лише учасники команди завдання. Поле можна залишити порожнім.</small>
             </div>
 
             <div class="form-group">
@@ -221,4 +229,135 @@
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const teamSelect = document.getElementById("id_team");
+    const projectSelect = document.getElementById("id_project");
+    const executorsContainer = document.getElementById("executors-container");
+    const help = document.getElementById("executors-help");
+
+    if (!teamSelect || !projectSelect || !executorsContainer || !help) return;
+
+    const endpoint = "{% url 'plans:team_executors' %}";
+    let requestNumber = 0;
+
+    function renderExecutors(users, selectedIds = []) {
+        executorsContainer.innerHTML = "";
+
+        if (!users.length) {
+            executorsContainer.textContent = "У цій команді поки немає доступних учасників.";
+            return;
+        }
+
+        const list = document.createElement("div");
+        list.id = "id_executors";
+
+        users.forEach(function (person) {
+            const label = document.createElement("label");
+            label.style.display = "block";
+            label.style.margin = "6px 0";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "executors";
+            checkbox.value = person.id;
+            checkbox.checked = selectedIds.includes(String(person.id));
+
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(
+                " " + (person.full_name || person.username)
+            ));
+            list.appendChild(label);
+        });
+
+        executorsContainer.appendChild(list);
+    }
+
+    function filterProjectsForTeam() {
+        const teamId = teamSelect.value;
+        let selectedStillValid = false;
+
+        Array.from(projectSelect.options).forEach(function (option) {
+            if (!option.value) {
+                option.hidden = false;
+                option.disabled = false;
+                return;
+            }
+
+            const matches = option.dataset.teamId === teamId && Boolean(teamId);
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (option.selected && matches) selectedStillValid = true;
+        });
+
+        if (projectSelect.value && !selectedStillValid) {
+            projectSelect.value = "";
+        }
+    }
+
+    async function loadExecutors(clearSelection) {
+        const teamId = teamSelect.value;
+
+        if (!teamId) {
+            renderExecutors([]);
+            help.textContent = "Обери команду або проєкт із командою.";
+            return;
+        }
+
+        const selectedIds = clearSelection
+            ? []
+            : Array.from(
+                executorsContainer.querySelectorAll('input[name="executors"]:checked')
+              ).map(input => input.value);
+
+        const currentRequest = ++requestNumber;
+        help.textContent = "Завантажуємо учасників команди…";
+
+        try {
+            const response = await fetch(
+                endpoint + "?team_id=" + encodeURIComponent(teamId),
+                { headers: { "X-Requested-With": "XMLHttpRequest" } }
+            );
+
+            if (!response.ok) {
+                throw new Error("Не вдалося завантажити учасників команди.");
+            }
+
+            const data = await response.json();
+            if (currentRequest !== requestNumber) return;
+
+            renderExecutors(data.users || [], selectedIds);
+            help.textContent = "Можна вибрати лише учасників команди, до якої належить завдання.";
+        } catch (error) {
+            if (currentRequest !== requestNumber) return;
+            renderExecutors([]);
+            help.textContent = "Не вдалося завантажити учасників. Онови сторінку та спробуй ще раз.";
+        }
+    }
+
+    teamSelect.addEventListener("change", function () {
+        filterProjectsForTeam();
+        loadExecutors(true);
+    });
+
+    projectSelect.addEventListener("change", function () {
+        const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+        const projectTeamId = selectedOption ? selectedOption.dataset.teamId : "";
+
+        // Вибір проєкту автоматично задає команду цього проєкту.
+        if (projectTeamId && teamSelect.value !== projectTeamId) {
+            teamSelect.value = projectTeamId;
+            teamSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    });
+
+    // Під час відкриття/повторного показу форми відновлюємо команду,
+    // проєкт та відмічених виконавців.
+    filterProjectsForTeam();
+    loadExecutors(false);
+});
+</script>
+
 {% endblock %}

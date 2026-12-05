@@ -24,6 +24,11 @@
         <!-- Права частина -->
         <div class="header-actions">
 
+            <a href="{% url 'plans:project_create' %}" class="header-project">
+                <span>＋</span>
+                Створити проєкт
+            </a>
+
             <a href="{% url 'plans:task_create' %}" class="header-create">
                 <span>＋</span>
                 Створити завдання
@@ -147,6 +152,28 @@
     background: #f3e7eb;
     color: #702b45;
 }
+
+/* СТВОРЕННЯ ПРОЄКТУ */
+.header-project {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 15px;
+    border: 1px solid #ead9df;
+    border-radius: 10px;
+    background: #fffaf7;
+    color: #702b45 !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .25s;
+}
+.header-project:hover {
+    background: #f3e7eb;
+    transform: translateY(-2px);
+}
+.header-project span { font-size: 18px; }
 
 /* ПРАВА ЧАСТИНА */
 .header-actions {
@@ -275,11 +302,13 @@
         margin-left: auto;
     }
 
+    .header-project,
     .header-create {
         padding: 10px 12px;
         font-size: 0;
     }
 
+    .header-project span,
     .header-create span {
         font-size: 21px;
     }

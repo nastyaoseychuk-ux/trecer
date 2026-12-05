@@ -16,9 +16,14 @@
             <p>Плануй, організовуй та досягай більшого щодня.</p>
         </div>
 
-        <a href="{% url 'plans:task_create' %}" class="add-task-btn">
-            <span>＋</span> Створити завдання
-        </a>
+        <div class="welcome-actions">
+            <a href="{% url 'plans:project_create' %}" class="add-project-btn">
+                <span>＋</span> Створити проєкт
+            </a>
+            <a href="{% url 'plans:task_create' %}" class="add-task-btn">
+                <span>＋</span> Створити завдання
+            </a>
+        </div>
     </section>
 
     <!-- Статистика -->
@@ -285,6 +290,32 @@
     color: #ead9df;
     font-size: 14px;
 }
+
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.add-project-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 14px 19px;
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 12px;
+    background: rgba(255,255,255,.10);
+    color: #fffaf7 !important;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .25s;
+}
+.add-project-btn:hover {
+    background: rgba(255,255,255,.2);
+    transform: translateY(-3px);
+}
+.add-project-btn span { font-size: 20px; }
 
 .add-task-btn {
     display: inline-flex;
@@ -595,6 +626,16 @@
         align-items: flex-start;
         flex-direction: column;
         padding: 27px 22px;
+    }
+
+    .welcome-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .welcome-actions a {
+        justify-content: center;
     }
 
     .stats-grid {
