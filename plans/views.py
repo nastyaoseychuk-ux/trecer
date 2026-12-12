@@ -17,11 +17,7 @@ from django.views.generic import (
 
 from .forms import TaskForm, TeamForm, ProjectForm
 from .models import To_do, Comment, Team, TeamMember, TeamInvite, Project
-
-
-# ---------------------------------------------------------------------
-# ЗАВДАННЯ
-# ---------------------------------------------------------------------
+from .mixins import  UserHasAccessMixin
 
 class TaskListView(LoginRequiredMixin, ListView):
     model = To_do
@@ -63,13 +59,14 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
         ).distinct()
 
 
+
 class AddCommentView(LoginRequiredMixin, CreateView):
     model = Comment
     template_name = 'task_detail.html'
     fields = ['content']
 
-    def form_valid(self, form):
-        task = get_object_or_404(
+    def get_task(self):
+        return get_object_or_404(
             To_do.objects.filter(
                 Q(author=self.request.user) |
                 Q(executors=self.request.user)
@@ -77,8 +74,17 @@ class AddCommentView(LoginRequiredMixin, CreateView):
             pk=self.kwargs['pk'],
         )
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['task'] = self.get_task()
+        return context
+
+    def form_valid(self, form):
+        task = self.get_task()
+
         form.instance.author = self.request.user
         form.instance.task = task
+
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -86,6 +92,7 @@ class AddCommentView(LoginRequiredMixin, CreateView):
             'plans:task_detail',
             kwargs={'pk': self.kwargs['pk']},
         )
+
 
 
 class TaskCreateView(LoginRequiredMixin, CreateView):
@@ -105,7 +112,7 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class TaskEditView(LoginRequiredMixin, UpdateView):
+class TaskEditView(UserHasAccessMixin, UpdateView):
     model = To_do
     form_class = TaskForm
     template_name = 'task_edit.html'
@@ -120,14 +127,12 @@ class TaskEditView(LoginRequiredMixin, UpdateView):
         return kwargs
 
 
-class TaskDeleteView(LoginRequiredMixin, DeleteView):
+class TaskDeleteView(UserHasAccessMixin, DeleteView):
     model = To_do
     template_name = 'task_confirm_delete.html'
     context_object_name = 'task'
     success_url = reverse_lazy('plans:task_list')
 
-    # Видаляти завдання може лише його автор.
-    # Учасники команди та облікові записи користувачів не видаляються.
     def get_queryset(self):
         return To_do.objects.filter(author=self.request.user)
 
@@ -140,7 +145,9 @@ class TeamExecutorsView(LoginRequiredMixin, View):
         if not team_id:
             return JsonResponse({"users": []})
 
-        # Перевірка доступу обов'язкова: не можна запросити учасників довільної команди.
+        # Перевіряємо доступ саме до команди, а не до завдання.
+        # UserHasAccessMixin тут використовувати не можна: він очікує get_object()
+        # та перевіряє поле author об'єкта.
         team = get_object_or_404(
             Team.objects.filter(
                 Q(owner=request.user) | Q(members__user=request.user)
@@ -164,13 +171,7 @@ class TeamExecutorsView(LoginRequiredMixin, View):
             ]
         })
 
-
-# ---------------------------------------------------------------------
-# ДОСТУП ДО КОМАНД
-# ---------------------------------------------------------------------
-
 class TeamAccessMixin:
-    """Дозволяє доступ власнику команди та її учасникам."""
 
     def dispatch(self, request, *args, **kwargs):
         self.team = get_object_or_404(Team, pk=kwargs['team_id'])
@@ -188,7 +189,6 @@ class TeamAccessMixin:
 
 
 class TeamAdminRequiredMixin(TeamAccessMixin):
-    """Доступ до керування учасниками має власник або адмін команди."""
 
     def has_team_access(self):
         return (
@@ -199,10 +199,6 @@ class TeamAdminRequiredMixin(TeamAccessMixin):
             ).exists()
         )
 
-
-# ---------------------------------------------------------------------
-# КОМАНДИ
-# ---------------------------------------------------------------------
 
 class TeamListView(LoginRequiredMixin, ListView):
     model = Team
@@ -228,7 +224,6 @@ class TeamCreateView(LoginRequiredMixin, CreateView):
             self.object.save()
             form.save_m2m()
 
-            # Власник також записується до учасників команди як адміністратор.
             TeamMember.objects.get_or_create(
                 team=self.object,
                 user=self.request.user,
@@ -277,15 +272,10 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
     def form_valid(self, form):
-        # Автор проєкту завжди поточний користувач.
         form.instance.created_by = self.request.user
         return super().form_valid(form)
 
-class RemoveTeamMemberView(
-    LoginRequiredMixin,
-    TeamAdminRequiredMixin,
-    View,
-):
+class RemoveTeamMemberView(UserHasAccessMixin, TeamAdminRequiredMixin, View):
     http_method_names = ['post']
 
     def post(self, request, *args, **kwargs):
